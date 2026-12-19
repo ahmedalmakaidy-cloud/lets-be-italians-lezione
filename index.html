@@ -112,8 +112,8 @@ select{font:inherit;font-size:16px;color:var(--ink);background:var(--card);borde
 .ph .en{color:var(--mute);font-size:15px;margin-top:3px}
 </style>
 <section class="block"><div class="wrap">
-  <h2>Frasi utili</h2>
-  <p class="lead">The key phrases of this unit, each one played straight from the dialogue so you hear it in a real conversation.</p>
+  <h2>Le frasi che userai davvero</h2>
+  <p class="lead">Eleven phrases you'll need the first time you meet an Italian. Tap one and hear it exactly as Paolo and Claire say it.</p>
   <div class="phr" id="phr"></div>
 </div></section>
 
@@ -157,13 +157,13 @@ input.dict{font:inherit;font-size:17px;width:100%;padding:11px 14px;border-radiu
 .fc-nav{display:flex;gap:8px;margin-top:10px}
 </style>
 <section class="block band" id="esercizi"><div class="wrap">
-  <h2>I tuoi esercizi</h2>
-  <p class="lead">Everything comes from the dialogue you just heard. After each answer you can listen to the exact sentence again.</p>
+  <h2>Mettiti alla prova</h2>
+  <p class="lead">How much did you really catch? Every question comes from the dialogue, and after each answer you can hear the sentence again.</p>
 
   <div class="card ex"><div class="exh"><h3>Hai capito?</h3><span class="score" id="s-comp">0 / 6</span></div>
     <p class="sub">Answer the questions about Paolo and Claire.</p><div id="ex-comp"></div></div>
 
-  <div class="card ex"><div class="exh"><h3>Grammatica nel dialogo</h3><span class="score" id="s-gram">0 / 6</span></div>
+  <div class="card ex"><div class="exh"><h3>La grammatica in azione</h3><span class="score" id="s-gram">0 / 6</span></div>
     <p class="sub">Essere, avere and articles, in the sentences from the dialogue.</p><div id="ex-gram"></div></div>
 
   <div class="card ex"><div class="exh"><h3>Ascolta e scrivi</h3><span class="score" id="s-dict">0 / 5</span></div>
@@ -172,7 +172,7 @@ input.dict{font:inherit;font-size:17px;width:100%;padding:11px 14px;border-radiu
   <div class="card ex"><div class="exh"><h3>Rimetti in ordine</h3><span class="score" id="s-ord">0 / 5</span></div>
     <p class="sub">Tap the words in the right order to build the sentence.</p><div id="ex-ord"></div></div>
 
-  <div class="card ex"><div class="exh"><h3>Flashcard</h3><span class="score" id="s-fc">10 parole</span></div>
+  <div class="card ex"><div class="exh"><h3>Le parole della lezione</h3><span class="score" id="s-fc">10 parole</span></div>
     <p class="sub">Tap a card to turn it over. Every word comes with its sentence from the dialogue.</p>
     <div class="fc-wrap" id="fcw"></div>
     <div class="fc-nav"><button class="btn" id="fcp" aria-label="Previous card">←</button><button class="btn" id="fcn" aria-label="Next card">→</button></div>
@@ -207,8 +207,8 @@ input.dict{font:inherit;font-size:17px;width:100%;padding:11px 14px;border-radiu
 .rp-top{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
 </style>
 <section class="block"><div class="wrap">
-  <h2>Parla anche tu</h2>
-  <p class="lead">Now it's your turn. Choose a character: the other one answers you with the real recording, you say your lines out loud and get corrected.</p>
+  <h2>Ora tocca a te!</h2>
+  <p class="lead">Step into the conversation. Pick Paolo or Claire, say your lines out loud, and the other one answers you, with a correction on every word.</p>
   <div class="card rp">
     <div class="rp-top"><h3 id="rp-h">Scegli il personaggio che vuoi interpretare.</h3><button class="mini" id="rp-reset" style="display:none">Ricomincia</button></div>
     <div class="pick" id="pick"></div>
@@ -224,7 +224,7 @@ footer p{margin:10px auto 22px;max-width:56ch}
 footer .trial{display:inline-block}
 </style>
 <footer><div class="wrap">
-  <h2>Vuoi parlare davvero?</h2>
+  <h2>Pronto a parlare con un insegnante vero?</h2>
   <p>Private 1-on-1 lessons with Let's Be Italians. Try a free class and start speaking from day one.</p>
   <a class="trial" href="https://letsbeitalians.com.au/">Book Your Free Trial Lesson</a>
 </div></footer>
@@ -320,7 +320,7 @@ function tick(){
   hilite(t);
   if(!au.paused)raf=requestAnimationFrame(tick);
 }
-au.addEventListener('play',()=>{setPP();cancelAnimationFrame(raf);raf=requestAnimationFrame(tick)});
+au.addEventListener('play',()=>{try{if(rEnd!==null)rFinish()}catch(e){}setPP();cancelAnimationFrame(raf);raf=requestAnimationFrame(tick)});
 au.addEventListener('pause',()=>{setPP();tick()});
 au.addEventListener('seeked',tick);
 au.addEventListener('loadedmetadata',tick);
@@ -438,31 +438,49 @@ $('fcw').querySelectorAll('.fc').forEach(el=>{const f=FC[+el.dataset.n];fcFront(
 const fcStep=d=>{const w=$('fcw'),c=w.children[0];w.scrollBy({left:d*(c.offsetWidth+12),behavior:'smooth'})};$('fcp').onclick=()=>fcStep(-1);$('fcn').onclick=()=>fcStep(1);
 
 /* ---------- role play ---------- */
+/* role play has its own player, so nothing else on the page can interrupt it */
+const ra=new Audio('unit1.mp3');ra.preload='auto';
+let rEnd=null,rCb=null,rRaf=0,rDog=0,rWant=false;
+function rFinish(){if(rEnd===null)return;clearTimeout(rDog);cancelAnimationFrame(rRaf);rEnd=null;rWant=false;ra.pause();const cb=rCb;rCb=null;cb&&cb()}
+function rTick(){if(rEnd!==null&&ra.currentTime>=rEnd){rFinish();return}if(!ra.paused)rRaf=requestAnimationFrame(rTick)}
+ra.addEventListener('timeupdate',()=>{if(rEnd!==null&&ra.currentTime>=rEnd)rFinish()});
+ra.addEventListener('ended',rFinish);
+ra.addEventListener('play',()=>{cancelAnimationFrame(rRaf);rRaf=requestAnimationFrame(rTick)});
+function rDogArm(){clearTimeout(rDog);if(rEnd===null)return;const left=Math.max(0,rEnd-ra.currentTime);rDog=setTimeout(()=>{if(rEnd!==null&&!document.hidden){if(ra.paused)ra.play().catch(()=>rFinish());else rFinish()}},left*1000+1500)}
+function rPlay(i,cb){au.pause();stopRecQuiet();clearTimeout(rDog);rEnd=L[i][2];rCb=cb||null;rWant=true;ra.currentTime=L[i][1];
+  ra.play().then(rDogArm).catch(()=>{setTimeout(()=>{if(rEnd!==null)ra.play().then(rDogArm).catch(()=>rFinish())},400)})}
+function rStop(){clearTimeout(rDog);rEnd=null;rCb=null;rWant=false;ra.pause()}
+document.addEventListener('visibilitychange',()=>{
+  if(document.hidden){if(rEnd!==null){clearTimeout(rDog);ra.pause()}}
+  else if(rEnd!==null&&rWant){ra.play().then(rDogArm).catch(()=>{})}
+});
+
 const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
 const chat=$('chat'),pick=$('pick');let me=null,pos=0,rec=null,run=0;
 pick.innerHTML=['P','C'].map(s=>`<button data-s="${s}">${AV[s]}<b style="color:${COL[s]}">${NAME[s]}</b><span>${s==='P'?'Il cuoco di Roma':'La ragazza di Parigi'}</span></button>`).join('');
 $('sp-note').textContent=SR?'Your browser will ask to use the microphone the first time you speak.':'Speaking practice works in Chrome or Edge. Here you can still listen to every line and move on.';
-pick.onclick=e=>{const b=e.target.closest('button');if(!b)return;me=b.dataset.s;pos=0;run++;pick.style.display='none';chat.style.display='flex';chat.innerHTML='';$('rp-h').textContent=`Sei ${NAME[me]}. Parla con ${NAME[me==='P'?'C':'P']}.`;$('rp-reset').style.display='';next(run)};
-$('rp-reset').onclick=()=>{run++;stopRec();stopAll();chat.style.display='none';pick.style.display='';$('rp-h').textContent='Scegli il personaggio che vuoi interpretare.';$('rp-reset').style.display='none'};
+pick.onclick=e=>{const b=e.target.closest('button');if(!b)return;au.pause();me=b.dataset.s;pos=0;run++;pick.style.display='none';chat.style.display='flex';chat.innerHTML='';$('rp-h').textContent=`Sei ${NAME[me]}. Parla con ${NAME[me==='P'?'C':'P']}.`;$('rp-reset').style.display='';next(run)};
+$('rp-reset').onclick=()=>{run++;stopRec();rStop();chat.style.display='none';pick.style.display='';$('rp-h').textContent='Scegli il personaggio che vuoi interpretare.';$('rp-reset').style.display='none'};
 function addMsg(i,mine){const l=L[i],d=document.createElement('div');d.className='msg'+(mine?' me':'');d.innerHTML=`${AV[l[3]]}<div class="bub"><div class="tx">${plain(l[4])}</div><div class="tt">${l[5].en}</div></div>`;chat.appendChild(d);chat.scrollTop=chat.scrollHeight;return d}
 function next(r){
   if(r!==run)return;
   if(pos>=L.length){const d=document.createElement('div');d.style.cssText='align-self:center;text-align:center;padding:14px';d.innerHTML='<b style="font-size:20px">Bravo! Hai finito il dialogo.</b><br><span style="color:var(--mute)">Choose the other character to practise the other side.</span>';chat.appendChild(d);chat.scrollTop=chat.scrollHeight;return}
   const i=pos;
-  if(L[i][3]!==me){addMsg(i,false);playClip(i,()=>{pos++;setTimeout(()=>next(r),350)});return}
+  if(L[i][3]!==me){const m=addMsg(i,false);let moved=false;const adv=()=>{if(moved||r!==run)return;moved=true;pos++;setTimeout(()=>next(r),350)};rPlay(i,adv);return}
   const m=addMsg(i,true),b=m.querySelector('.bub');
   b.insertAdjacentHTML('beforeend',`<div class="said"></div><div class="acts">${SR?`<button class="mic">${IC.mic}<span>Parla</span></button>`:''}<button class="mini lis">Ascolta</button><button class="mini skip">${SR?'Salta':'Avanti'}</button></div>`);
   chat.scrollTop=chat.scrollHeight;
-  const go=()=>{stopRec();b.querySelector('.acts').remove();m.classList.add('done');pos++;setTimeout(()=>next(r),300)};
-  b.querySelector('.lis').onclick=()=>playClip(i);
+  let gone=false;const go=()=>{if(gone||r!==run)return;gone=true;stopRec();b.querySelector('.acts')?.remove();m.classList.add('done');pos++;setTimeout(()=>next(r),300)};
+  b.querySelector('.lis').onclick=()=>rPlay(i);
   b.querySelector('.skip').onclick=go;
   const mic=b.querySelector('.mic');
   if(mic)mic.onclick=()=>listen(i,b,mic,go);
 }
 function stopRec(){if(rec){try{rec.abort()}catch(e){}rec=null}}
+function stopRecQuiet(){}
 function listen(i,b,mic,go){
   if(rec){stopRec();mic.classList.remove('live');mic.querySelector('span').textContent='Parla';return}
-  stopAll();const said=b.querySelector('.said');let txt='',timer=0,ended=false;
+  rStop();au.pause();const said=b.querySelector('.said');let txt='',timer=0,ended=false;
   rec=new SR();rec.lang='it-IT';rec.continuous=true;rec.interimResults=true;
   mic.classList.add('live');mic.querySelector('span').textContent='Ti ascolto…';said.innerHTML='';
   const judge=()=>{if(ended)return;ended=true;const r0=rec;rec=null;try{r0.stop()}catch(e){}mic.classList.remove('live');mic.querySelector('span').textContent='Riprova';
