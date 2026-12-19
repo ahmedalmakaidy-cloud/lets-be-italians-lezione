@@ -144,12 +144,16 @@ input.dict{font:inherit;font-size:17px;width:100%;padding:11px 14px;border-radiu
 .ord-ans.ok{border-color:var(--green);background:var(--soft-green)}
 .ord-ans.no{border-color:var(--red);background:var(--soft-red)}
 .fc-wrap{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:8px}
-.fc{scroll-snap-align:start;flex:0 0 min(78%,260px);height:220px;border-radius:20px;border:1.5px solid var(--line);background:var(--card);padding:18px;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;cursor:pointer;gap:8px}
+.fc{scroll-snap-align:start;flex:0 0 min(80%,270px);height:290px;overflow:hidden;border-radius:20px;border:1.5px solid var(--line);background:var(--card);padding:18px;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;cursor:pointer;gap:8px}
 .fc .w{font:600 28px Montserrat,sans-serif}
 .fc .art-{font:500 18px Montserrat,sans-serif;color:var(--blue)}
 .fc.back{background:var(--blue);color:#fff;border-color:var(--blue)}
 .fc .d{font-size:15px;opacity:.85}
 .fc .hint{font-size:13px;color:var(--mute)}
+.fc:not(.back){padding:0 0 14px;justify-content:flex-start}
+.fc .pic{width:100%;height:175px;object-fit:cover;display:block;background:var(--band)}
+.fc .fw{margin-top:12px}
+.fc .fw .w{font-size:26px}
 .fc-nav{display:flex;gap:8px;margin-top:10px}
 </style>
 <section class="block band" id="esercizi"><div class="wrap">
@@ -427,7 +431,8 @@ $('ex-ord').querySelectorAll('.q').forEach(qe=>{const o=OR[+qe.dataset.n],ans=qe
 /* ---------- flashcards ---------- */
 const FC=[['l’','amore','love','Sentimento forte per una persona.',9],['la','bambina','little girl','Una figlia piccola.',10],['i','figli','children','I bambini di una mamma e di un papà.',16],['il','gatto','cat','Animale di casa che fa “miao”.',17],['il','cuoco','cook','Chi prepara da mangiare in un ristorante.',19],['il','ristorante','restaurant','Locale dove si va a mangiare.',19],['l’','azienda','company','Impresa dove lavorano molte persone.',12],['la','famiglia','family','Genitori, figli e parenti.',21],['','stasera','tonight','Questa sera, oggi di sera.',21],['il','cinema','cinema','Luogo dove si guardano i film.',25]];
 $('fcw').innerHTML=FC.map((f,n)=>`<div class="fc" data-n="${n}" tabindex="0" role="button" aria-label="Flashcard ${f[1]}"></div>`).join('');
-const fcFront=(el,f)=>{el.classList.remove('back');el.innerHTML=`<div class="art-">${f[0]||'&nbsp;'}</div><div class="w">${f[1]}</div><div class="hint">Tocca per girare</div>`};
+const IMG={"amore": "1564045288780-5c11658fefa3", "bambina": "1513091250092-b06c2b7981bc", "figli": "1451481454041-104482d8e284", "gatto": "1514888286974-6c03e2ca1dba", "cuoco": "1759521296013-559479e2a891", "ristorante": "1517248135467-4c7edcad34c4", "azienda": "1486406146926-c627a92ad1ab", "famiglia": "1685152267378-11f5c9f85091", "stasera": "1648159150961-16ec47bc5556", "cinema": "1778654959480-9531f93501fb"};
+const fcFront=(el,f)=>{el.classList.remove('back');el.innerHTML=`<img class="pic" src="https://images.unsplash.com/photo-${IMG[f[1]]}?w=520&h=320&fit=crop&q=70" alt="${f[2]}" loading="lazy"><div class="fw"><span class="art-">${f[0]}</span> <span class="w">${f[1]}</span></div><div class="hint">Tocca per girare</div>`};
 const fcBack=(el,f)=>{el.classList.add('back');el.innerHTML=`<div class="w" style="font-size:24px">${f[2]}</div><div class="d">${f[3]}</div><button class="play-ic" style="background:#fff;color:#2e88f7" data-c="${f[4]}" aria-label="Play sentence">${IC.play}</button><div class="d" style="font-size:14px">${plain(L[f[4]][4])}</div>`};
 $('fcw').querySelectorAll('.fc').forEach(el=>{const f=FC[+el.dataset.n];fcFront(el,f);const flip=e=>{if(e.target.closest('[data-c]'))return;el.classList.contains('back')?fcFront(el,f):fcBack(el,f)};el.onclick=flip;el.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();flip(e)}}});
 const fcStep=d=>{const w=$('fcw'),c=w.children[0];w.scrollBy({left:d*(c.offsetWidth+12),behavior:'smooth'})};$('fcp').onclick=()=>fcStep(-1);$('fcn').onclick=()=>fcStep(1);
